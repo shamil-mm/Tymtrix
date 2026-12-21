@@ -24,9 +24,15 @@ If there are uncommitted changes, stop. Show them and ask the user what to do. D
 
 ## 3. Tidy the branch that was merged
 
-If the user was on a task branch in step 1, check that its work reached `main`:
-- `git branch -d <branch>` deletes it only when git can see it is merged. Use this and never `-D`.
-- If git refuses, leave the branch alone and say so. Common reasons: the PR is not merged yet, or it was merged with "Squash and merge", which git cannot recognise as merged. Let the user decide whether to delete it.
+If the user was on a task branch in step 1, check that its work reached `main` before deleting anything:
+
+1. Run `git merge-base --is-ancestor <branch> main`. Exit code 0 means every commit on the branch is contained in `main`.
+2. Exit code 0: delete the branch with `git branch -d <branch>`. Never use `-D`.
+3. Any other exit code: do not run `git branch -d` at all. Keep the branch and tell the user. Common reasons: the PR is not merged yet (or not even created), or it was merged with "Squash and merge", which git cannot recognise as merged. Let the user decide whether to delete it.
+
+Do not rely on `git branch -d` alone as the safety check. It also deletes a branch that is merely pushed to its own copy on GitHub, even when that branch has not been merged into `main`.
+
+If the pull in step 2 said "Already up to date" and the branch is not contained in `main`, say plainly that the PR does not appear to be merged yet.
 
 Never delete a branch on GitHub from this skill.
 
